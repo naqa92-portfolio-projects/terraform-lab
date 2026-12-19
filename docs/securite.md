@@ -22,4 +22,4 @@ Aucune action d'écriture. Le plan tourne avec `-lock=false`, puisque le rôle n
 
 ## Ce qui reste sur le poste
 
-`apply` et `destroy` utilisent le profil AWS de l'opérateur, sur sa machine. Les trois valeurs dont la CI a besoin sont des secrets du dépôt : l'ARN du rôle et le nom du bucket de state, posés par `task secrets` sans jamais être affichés, et un jeton Infracost CLI v2 (`INFRACOST_CLI_TOKEN`), créé dans le tableau de bord Infracost.
+`apply` et `destroy` utilisent le profil AWS de l'opérateur, sur sa machine. Les trois valeurs dont la CI a besoin sont des secrets du dépôt : l'ARN du rôle et le nom du bucket de state, posés par `task secrets` sans jamais être affichés, et un jeton Infracost CLI v2 (`INFRACOST_API_KEY`), créé dans le tableau de bord Infracost ; une clé API v0.1 (`ico-…`) est refusée.
