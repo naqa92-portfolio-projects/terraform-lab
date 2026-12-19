@@ -5,6 +5,6 @@
 *.tfplan
 tfplan
 plan.md
-site-build/
+site/
 .cache/
 .venv/

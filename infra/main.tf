@@ -54,8 +54,8 @@ resource "aws_s3_bucket_public_access_block" "site" {
 resource "aws_s3_object" "index" {
   bucket       = aws_s3_bucket.site.id
   key          = "index.html"
-  source       = "${path.module}/../site/index.html"
-  etag         = filemd5("${path.module}/../site/index.html")
+  source       = "${path.module}/../public/index.html"
+  etag         = filemd5("${path.module}/../public/index.html")
   content_type = "text/html; charset=utf-8"
 }
 
