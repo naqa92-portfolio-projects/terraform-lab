@@ -45,7 +45,7 @@ tasks:
   cost:
     desc: Coût mensuel estimé par Infracost
     cmds:
-      - infracost breakdown --path infra
+      - infracost scan infra
 
   verify:
     desc: Vérifie ce que la doc affirme - aucune dérive, site servi en HTTPS, bucket fermé, doc construite

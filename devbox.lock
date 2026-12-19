@@ -93,43 +93,9 @@
         }
       }
     },
-    "infracost@0.10.50": {
-      "last_modified": "2026-12-17T07:46:21Z",
-      "resolved": "github:NixOS/nixpkgs/1e69be93f90631933f1b6cb823bc985c152d2575#infracost",
-      "source": "devbox-search",
-      "version": "0.10.50",
-      "systems": {
-        "aarch64-darwin": {
-          "outputs": [
-            {
-              "name": "out",
-              "path": "/nix/store/srdclpyaknvjby24b399m96a2riipk2l-infracost-0.10.50",
-              "default": true
-            }
-          ],
-          "store_path": "/nix/store/srdclpyaknvjby24b399m96a2riipk2l-infracost-0.10.50"
-        },
-        "aarch64-linux": {
-          "outputs": [
-            {
-              "name": "out",
-              "path": "/nix/store/1lp5ihz7lx0nhf3sfyz07z2334c641wd-infracost-0.10.50",
-              "default": true
-            }
-          ],
-          "store_path": "/nix/store/1lp5ihz7lx0nhf3sfyz07z2334c641wd-infracost-0.10.50"
-        },
-        "x86_64-linux": {
-          "outputs": [
-            {
-              "name": "out",
-              "path": "/nix/store/x7507sgv246x9flm4vybig4vd0dck0cm-infracost-0.10.50",
-              "default": true
-            }
-          ],
-          "store_path": "/nix/store/x7507sgv246x9flm4vybig4vd0dck0cm-infracost-0.10.50"
-        }
-      }
+    "runx:infracost/cli@v2.24.0": {
+      "resolved": "infracost/cli@v2.24.0",
+      "version": "v2.24.0"
     },
     "terraform@1.17.3": {
       "last_modified": "2026-12-17T07:46:21Z",
