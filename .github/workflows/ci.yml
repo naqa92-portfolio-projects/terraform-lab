@@ -68,11 +68,12 @@ jobs:
         run: terraform init -input=false -lockfile=readonly -backend-config="bucket=$TF_STATE_BUCKET"
 
       # Le rôle ne peut pas écrire le verrou du state : un plan ne modifie rien.
+      # Dépôt public : le plan ne va pas dans les logs, et l'identifiant du compte AWS est masqué dans le commentaire.
       - name: Terraform plan
         working-directory: infra
         run: |
-          terraform plan -input=false -lock=false -no-color -out=tfplan
-          terraform show -no-color tfplan > "$RUNNER_TEMP/plan.txt"
+          terraform plan -input=false -lock=false -no-color -out=tfplan > /dev/null
+          terraform show -no-color tfplan | sed -E 's/\b[0-9]{12}\b/<account-id>/g' > "$RUNNER_TEMP/plan.txt"
           {
             echo "### Plan Terraform (infra/)"
             echo
