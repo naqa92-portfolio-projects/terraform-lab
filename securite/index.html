@@ -582,7 +582,7 @@
 </ul>
 <p>Aucune action d'écriture. Le plan tourne avec <code>-lock=false</code>, puisque le rôle ne peut pas déposer le fichier de verrou : un plan ne modifie pas le state.</p>
 <h2 id="ce-qui-reste-sur-le-poste">Ce qui reste sur le poste<a class="headerlink" href="#ce-qui-reste-sur-le-poste" title="Permanent link">#</a></h2>
-<p><code>apply</code> et <code>destroy</code> utilisent le profil AWS de l'opérateur, sur sa machine. Les trois valeurs dont la CI a besoin sont des secrets du dépôt : l'ARN du rôle et le nom du bucket de state, posés par <code>task secrets</code> sans jamais être affichés, et un jeton Infracost CLI v2 (<code>INFRACOST_CLI_TOKEN</code>), créé dans le tableau de bord Infracost.</p>
+<p><code>apply</code> et <code>destroy</code> utilisent le profil AWS de l'opérateur, sur sa machine. Les trois valeurs dont la CI a besoin sont des secrets du dépôt : l'ARN du rôle et le nom du bucket de state, posés par <code>task secrets</code> sans jamais être affichés, et un jeton Infracost CLI v2 (<code>INFRACOST_API_KEY</code>), créé dans le tableau de bord Infracost ; une clé API v0.1 (<code>ico-…</code>) est refusée.</p>
 
 
 
