@@ -2,6 +2,8 @@
 
 Site statique S3 + CloudFront en Terraform, appliqué depuis le poste. Chaque pull request reçoit son `terraform plan` (rôle AWS en lecture seule par OIDC, sans clé) et son coût Infracost.
 
+![Workflow de la pull request : contrôles, plan et coût](docs/img/ci-graph.png)
+
 Documentation : https://naqa92-portfolio-projects.github.io/terraform-lab/
 
 ```bash

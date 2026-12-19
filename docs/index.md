@@ -2,6 +2,8 @@
 
 Un site statique sur AWS, S3 privé derrière CloudFront, décrit en Terraform et piloté depuis le poste. Chaque pull request reçoit son `terraform plan` sur le state réel et son estimation de coût Infracost, sans aucune clé AWS stockée dans GitHub.
 
+![Workflow de la pull request : contrôles, plan et coût, tous verts](img/ci-graph.png)
+
 ## Ce que le lab montre
 
 - **Plan sur chaque pull request** : le job `plan` assume un rôle AWS en lecture seule par OIDC et poste le plan exact en commentaire, mis à jour à chaque push.
