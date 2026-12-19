@@ -9,7 +9,7 @@ La politique de confiance du rôle (`bootstrap/main.tf`) exige deux claims du je
 | Claim | Valeur | Ce qu'il bloque |
 |---|---|---|
 | `aud` | `sts.amazonaws.com` | un jeton émis pour un autre destinataire |
-| `sub` | `repo:naqa92-portfolio-projects/terraform-lab:pull_request` | tout autre dépôt, et tout événement qui n'est pas une pull request |
+| `sub` | `repo:naqa92-portfolio-projects@258627946/terraform-lab@1502687618:pull_request` | tout autre dépôt, un dépôt recréé sous le même nom (les identifiants numériques changent), et tout événement qui n'est pas une pull request |
 
 Une pull request ouverte depuis un fork ne reçoit ni jeton OIDC ni secret : les jobs `plan` et `infracost` ne tournent que sur les branches du dépôt lui-même.
 
@@ -22,4 +22,4 @@ Aucune action d'écriture. Le plan tourne avec `-lock=false`, puisque le rôle n
 
 ## Ce qui reste sur le poste
 
-`apply` et `destroy` utilisent le profil AWS de l'opérateur, sur sa machine. Les trois valeurs dont la CI a besoin (ARN du rôle, nom du bucket de state, clé Infracost) sont des secrets du dépôt, posés par `task secrets` sans jamais être affichés.
+`apply` et `destroy` utilisent le profil AWS de l'opérateur, sur sa machine. Les trois valeurs dont la CI a besoin sont des secrets du dépôt : l'ARN du rôle et le nom du bucket de state, posés par `task secrets` sans jamais être affichés, et un jeton Infracost CLI v2 (`INFRACOST_CLI_TOKEN`), créé dans le tableau de bord Infracost.

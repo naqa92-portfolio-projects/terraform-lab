@@ -25,4 +25,4 @@ devbox run -- task verify      # aucune dérive, site en HTTPS, bucket fermé, d
 devbox run -- task down        # détruit tout
 ```
 
-Sur un fork : `github_repository` (variable de `bootstrap/`) désigne le dépôt dont les PR assument le rôle, et `task secrets REPO=<propriétaire>/<dépôt>` pose ses trois secrets.
+Sur un fork : `github_repository` (variable de `bootstrap/`) désigne le dépôt dont les PR assument le rôle, `github_sub_prefix` son préfixe OIDC immuable, et `task secrets REPO=<propriétaire>/<dépôt>` pose deux des trois secrets ([Accès AWS sans clé](securite.md)).

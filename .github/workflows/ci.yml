@@ -112,7 +112,7 @@ jobs:
 
       - uses: infracost/actions/diff@57439dfedd082925ec2ea437469312b772518f17 # v5.0.2
         with:
-          api-key: ${{ secrets.INFRACOST_API_KEY }}
+          api-key: ${{ secrets.INFRACOST_CLI_TOKEN }}
           base-path: base
           head-path: head
           github-token: ${{ github.token }}

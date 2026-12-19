@@ -39,6 +39,14 @@ variable "github_repository" {
   default     = "naqa92-portfolio-projects/terraform-lab"
 }
 
+# Préfixe immuable du sub OIDC (identifiants numériques du propriétaire et du dépôt), qu'un dépôt renommé ou recréé sous le même nom ne reprend pas.
+# gh api repos/<propriétaire>/<dépôt>/actions/oidc/customization/sub --jq .sub_claim_prefix
+variable "github_sub_prefix" {
+  description = "Préfixe du claim sub des jetons OIDC du dépôt"
+  type        = string
+  default     = "repo:naqa92-portfolio-projects@258627946/terraform-lab@1502687618"
+}
+
 resource "random_id" "suffix" {
   byte_length = 4
 }
@@ -99,7 +107,7 @@ data "aws_iam_policy_document" "trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repository}:pull_request"]
+      values   = ["${var.github_sub_prefix}:pull_request"]
     }
   }
 }

@@ -17,11 +17,10 @@ tasks:
       - terraform -chdir=bootstrap apply
 
   secrets:
-    desc: Pose les secrets du dépôt (rôle, bucket, clé Infracost) sans afficher leurs valeurs
+    desc: Pose les secrets du rôle et du bucket sans afficher leurs valeurs ; le jeton Infracost CLI v2 se crée dans le tableau de bord
     cmds:
       - terraform -chdir=bootstrap output -raw plan_role_arn | gh secret set AWS_PLAN_ROLE_ARN -R {{.REPO}}
       - terraform -chdir=bootstrap output -raw state_bucket | gh secret set TF_STATE_BUCKET -R {{.REPO}}
-      - infracost configure get api_key | gh secret set INFRACOST_API_KEY -R {{.REPO}}
 
   init:
     desc: Initialise infra/ sur le bucket du state
