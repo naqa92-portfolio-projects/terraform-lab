@@ -69,6 +69,7 @@ module "cdn" {
   default_root_object = "index.html"
   price_class         = var.price_class
   http_version        = "http2and3"
+  web_acl_id          = module.waf.web_acl_arn
 
   origin_access_control = {
     site = {
