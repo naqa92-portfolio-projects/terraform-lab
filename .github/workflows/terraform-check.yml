@@ -1,4 +1,4 @@
-# Copy of ci-workflows v1.7.0 (0f1c781cbfea8c7e71ab729d43e2a6247414487a). Edit upstream, then regenerate with /generate-cicd.
+# Copy of ci-workflows v1.8.0 (6f7d1ed6fcb3cc378e7ed899baa16a29cade2c75). Edit upstream, then regenerate with /generate-cicd.
 name: terraform-check
 
 on:

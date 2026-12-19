@@ -79,4 +79,5 @@ runs:
       env:
         CKV_SKIP_PACKAGE_UPDATE_CHECK: "true"
       run: |
-        "$RUNNER_TEMP/checkov-venv/bin/checkov" --directory . --framework terraform --quiet --compact --skip-download --skip-results-upload
+        "$RUNNER_TEMP/checkov-venv/bin/checkov" --directory . --framework terraform --quiet --compact --skip-download --skip-results-upload \
+          --download-external-modules true --external-modules-download-path "$RUNNER_TEMP/checkov-modules"
