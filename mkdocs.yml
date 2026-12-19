@@ -41,6 +41,25 @@ theme:
 
 plugins:
   - search
+  - i18n:
+      docs_structure: suffix
+      fallback_to_default: true
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: fr
+          default: true
+          name: Français
+          build: true
+        - locale: en
+          name: English
+          build: true
+          site_description: "Terraform on AWS driven from the workstation: plan and cost commented on every pull request, without AWS keys"
+          nav_translations:
+            Accueil: Home
+            Démo d'une pull request: Pull request demo
+            Accès AWS sans clé: Keyless AWS access
+            Décisions: Decisions
 
 markdown_extensions:
   - admonition
