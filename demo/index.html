@@ -594,16 +594,16 @@
 
 
 <h1 id="demo-dune-pull-request">Démo d'une pull request<a class="headerlink" href="#demo-dune-pull-request" title="Permanent link">#</a></h1>
-<p>Le site n'a pas de pare-feu applicatif : Checkov le signale parmi ses 14 constats (<code>CKV_AWS_68</code>, pas de WAF devant CloudFront ; <code>CKV2_AWS_47</code>, pas de règles gérées contre Log4j). La pull request de démonstration ajoute un AWS WAF avec deux groupes de règles gérés par AWS, et montre ce que ce changement ferait et coûterait avant de l'appliquer.</p>
+<p>Le site n'a pas de pare-feu applicatif : Checkov le signale parmi ses 14 constats (<code>CKV2_AWS_47</code>, pas de Web ACL avec les règles gérées contre Log4j devant CloudFront). La pull request de démonstration ajoute un AWS WAF avec deux groupes de règles gérés par AWS, et montre ce que ce changement ferait et coûterait avant de l'appliquer.</p>
 <h2 id="le-changement">Le changement<a class="headerlink" href="#le-changement" title="Permanent link">#</a></h2>
-<p>Une ressource <code>aws_wafv2_web_acl</code> de portée <code>CLOUDFRONT</code>, avec les groupes <code>AWSManagedRulesCommonRuleSet</code> et <code>AWSManagedRulesKnownBadInputsRuleSet</code>, rattachée à la distribution par <code>web_acl_id</code>.</p>
+<p>Le module <code>terraform-aws-modules/wafv2</code> crée un Web ACL de portée <code>CLOUDFRONT</code>, avec les groupes <code>AWSManagedRulesCommonRuleSet</code> et <code>AWSManagedRulesKnownBadInputsRuleSet</code>. La distribution le reçoit par <code>web_acl_id = module.waf.web_acl_arn</code>.</p>
 <p>La pull request <a href="https://github.com/naqa92-portfolio-projects/terraform-lab/pull/2">#2</a> porte ce changement. Elle reste ouverte : elle sert de démonstration et n'est jamais fusionnée.</p>
 <h2 id="la-ci-de-la-pull-request">La CI de la pull request<a class="headerlink" href="#la-ci-de-la-pull-request" title="Permanent link">#</a></h2>
 <p><img alt="Les quatre jobs du workflow ci.yml, tous verts" src="../img/ci-graph.png" /></p>
-<p>Les contrôles statiques tournent sur les deux modules (<code>check-infra</code>, <code>check-bootstrap</code>). Le plan attend que <code>infra/</code> passe ses contrôles ; Infracost tourne en parallèle.</p>
+<p>Les contrôles statiques tournent sur les deux modules (<code>check-infra</code>, <code>check-bootstrap</code>). Le plan attend que <code>infra/</code> passe ses contrôles ; Infracost tourne en parallèle. <code>check-infra</code> prend environ 4 minutes sur cette branche : Checkov télécharge les modules pour scanner leurs ressources, et le graphe du module <code>wafv2</code> est long à résoudre (5 s sans lui).</p>
 <h2 id="le-plan">Le plan<a class="headerlink" href="#le-plan" title="Permanent link">#</a></h2>
 <p><img alt="Commentaire du plan Terraform sur la pull request" src="../img/plan-comment.png" /></p>
-<p><code>Plan: 1 to add, 2 to change, 0 to destroy</code> : le Web ACL est créé, la distribution reçoit son <code>web_acl_id</code>, et la politique du bucket, qui référence la distribution, est recalculée. Rien n'est détruit : le site reste servi pendant l'apply.</p>
+<p><code>Plan: 1 to add, 1 to change, 0 to destroy</code> : le Web ACL est créé et la distribution reçoit son <code>web_acl_id</code>. La politique du bucket ne bouge pas : elle référence l'ARN de la distribution, qui reste le même. Rien n'est détruit : le site reste servi pendant l'apply.</p>
 <p>Le plan tourne sur le state réel avec un rôle en lecture seule, donc sans verrou (<code>-lock=false</code>). Il ne passe pas par les logs du job, et l'identifiant du compte AWS est masqué dans le commentaire, car le dépôt est public.</p>
 <h2 id="le-cout">Le coût<a class="headerlink" href="#le-cout" title="Permanent link">#</a></h2>
 <p><img alt="Commentaire Infracost sur la pull request" src="../img/infracost-comment.png" /></p>
@@ -613,6 +613,7 @@
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>switch<span class="w"> </span>demo/waf
 devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>up
 </code></pre></div>
+<p>Le lab est détruit entre deux démonstrations : sans bootstrap, le job <code>plan</code> de la pull request échoue faute de rôle à assumer. <code>task bootstrap</code>, <code>task secrets</code> puis <code>task up</code> le remettent en place.</p>
 
 
 
