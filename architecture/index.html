@@ -533,6 +533,7 @@
 <li><code>bootstrap/</code> s'applique une fois depuis le poste, avec un state local. Il crée le bucket qui porte le state de <code>infra/</code> et le rôle IAM que la CI assume pour planifier.</li>
 <li><code>infra/</code> décrit le site : un bucket S3 privé, servi par une distribution CloudFront à travers un Origin Access Control. Son state vit dans le bucket du bootstrap, verrouillé par un fichier de verrou S3 (<code>use_lockfile</code>), sans table DynamoDB.</li>
 </ul>
+<p>Les deux racines déclarent leurs ressources par les modules officiels <code>terraform-aws-modules</code> : <code>s3-bucket</code> pour les buckets et la page, <code>cloudfront</code> pour la distribution et son Origin Access Control, <code>iam</code> pour le rôle de plan.</p>
 <pre class="mermaid"><code>flowchart LR
   subgraph Poste["Poste (devbox + Task)"]
     B["task bootstrap"]

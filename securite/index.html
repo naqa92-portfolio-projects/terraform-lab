@@ -552,7 +552,7 @@
 <h1 id="acces-aws-sans-cle">Accès AWS sans clé<a class="headerlink" href="#acces-aws-sans-cle" title="Permanent link">#</a></h1>
 <p>Le job <code>plan</code> lit le compte AWS sans aucune clé stockée dans GitHub. Il échange le jeton OIDC que GitHub émet pour le job contre des identifiants temporaires d'une heure, ceux du rôle <code>terraform-lab-plan</code>.</p>
 <h2 id="qui-peut-assumer-le-role">Qui peut assumer le rôle<a class="headerlink" href="#qui-peut-assumer-le-role" title="Permanent link">#</a></h2>
-<p>La politique de confiance du rôle (<code>bootstrap/main.tf</code>) exige deux claims du jeton :</p>
+<p>La politique de confiance du rôle, écrite par le module <code>iam-role</code> à partir de <code>bootstrap/main.tf</code>, exige trois claims du jeton :</p>
 <table>
 <thead>
 <tr>
@@ -562,6 +562,11 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><code>iss</code></td>
+<td><code>https://token.actions.githubusercontent.com</code></td>
+<td>un jeton émis par un autre fournisseur</td>
+</tr>
 <tr>
 <td><code>aud</code></td>
 <td><code>sts.amazonaws.com</code></td>
