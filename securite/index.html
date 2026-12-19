@@ -569,8 +569,8 @@
 </tr>
 <tr>
 <td><code>sub</code></td>
-<td><code>repo:naqa92-portfolio-projects/terraform-lab:pull_request</code></td>
-<td>tout autre dépôt, et tout événement qui n'est pas une pull request</td>
+<td><code>repo:naqa92-portfolio-projects@258627946/terraform-lab@1502687618:pull_request</code></td>
+<td>tout autre dépôt, un dépôt recréé sous le même nom (les identifiants numériques changent), et tout événement qui n'est pas une pull request</td>
 </tr>
 </tbody>
 </table>
@@ -582,7 +582,7 @@
 </ul>
 <p>Aucune action d'écriture. Le plan tourne avec <code>-lock=false</code>, puisque le rôle ne peut pas déposer le fichier de verrou : un plan ne modifie pas le state.</p>
 <h2 id="ce-qui-reste-sur-le-poste">Ce qui reste sur le poste<a class="headerlink" href="#ce-qui-reste-sur-le-poste" title="Permanent link">#</a></h2>
-<p><code>apply</code> et <code>destroy</code> utilisent le profil AWS de l'opérateur, sur sa machine. Les trois valeurs dont la CI a besoin (ARN du rôle, nom du bucket de state, clé Infracost) sont des secrets du dépôt, posés par <code>task secrets</code> sans jamais être affichés.</p>
+<p><code>apply</code> et <code>destroy</code> utilisent le profil AWS de l'opérateur, sur sa machine. Les trois valeurs dont la CI a besoin sont des secrets du dépôt : l'ARN du rôle et le nom du bucket de state, posés par <code>task secrets</code> sans jamais être affichés, et un jeton Infracost CLI v2 (<code>INFRACOST_CLI_TOKEN</code>), créé dans le tableau de bord Infracost.</p>
 
 
 

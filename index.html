@@ -545,7 +545,7 @@ devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </sp
 devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>verify<span class="w">      </span><span class="c1"># aucune dérive, site en HTTPS, bucket fermé, doc construite</span>
 devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>down<span class="w">        </span><span class="c1"># détruit tout</span>
 </code></pre></div>
-<p>Sur un fork : <code>github_repository</code> (variable de <code>bootstrap/</code>) désigne le dépôt dont les PR assument le rôle, et <code>task secrets REPO=&lt;propriétaire&gt;/&lt;dépôt&gt;</code> pose ses trois secrets.</p>
+<p>Sur un fork : <code>github_repository</code> (variable de <code>bootstrap/</code>) désigne le dépôt dont les PR assument le rôle, <code>github_sub_prefix</code> son préfixe OIDC immuable, et <code>task secrets REPO=&lt;propriétaire&gt;/&lt;dépôt&gt;</code> pose deux des trois secrets (<a href="securite/">Accès AWS sans clé</a>).</p>
 
 
 
