@@ -1,0 +1,70 @@
+version: '3'
+
+env:
+  CHECKPOINT_DISABLE: '1'
+  AWS_REGION: us-east-1
+
+vars:
+  REPO: naqa92-portfolio-projects/terraform-lab
+  STATE_BUCKET:
+    sh: terraform -chdir=bootstrap output -raw state_bucket 2>/dev/null || true
+
+tasks:
+  bootstrap:
+    desc: Crée le bucket du state et le rôle OIDC de plan (state local, une fois)
+    cmds:
+      - terraform -chdir=bootstrap init -input=false
+      - terraform -chdir=bootstrap apply
+
+  secrets:
+    desc: Pose les secrets du dépôt (rôle, bucket, clé Infracost) sans afficher leurs valeurs
+    cmds:
+      - terraform -chdir=bootstrap output -raw plan_role_arn | gh secret set AWS_PLAN_ROLE_ARN -R {{.REPO}}
+      - terraform -chdir=bootstrap output -raw state_bucket | gh secret set TF_STATE_BUCKET -R {{.REPO}}
+      - infracost configure get api_key | gh secret set INFRACOST_API_KEY -R {{.REPO}}
+
+  init:
+    desc: Initialise infra/ sur le bucket du state
+    preconditions:
+      - sh: test -n "{{.STATE_BUCKET}}"
+        msg: lancer `task bootstrap` d'abord
+    cmds:
+      - terraform -chdir=infra init -input=false -backend-config="bucket={{.STATE_BUCKET}}"
+
+  plan:
+    desc: Plan de infra/
+    deps: [init]
+    cmds:
+      - terraform -chdir=infra plan
+
+  up:
+    desc: Applique infra/ (site S3 + CloudFront)
+    deps: [init]
+    cmds:
+      - terraform -chdir=infra apply
+
+  cost:
+    desc: Coût mensuel estimé par Infracost
+    cmds:
+      - infracost breakdown --path infra
+
+  verify:
+    desc: Vérifie ce que la doc affirme - aucune dérive, site servi en HTTPS, bucket fermé, doc construite
+    deps: [init]
+    cmds:
+      - terraform -chdir=infra plan -detailed-exitcode -input=false -no-color >/dev/null
+      - curl -fsS "$(terraform -chdir=infra output -raw site_url)" | grep -q '<h1>terraform-lab</h1>'
+      - curl -fsS -o /dev/null -w '%{http_code}' "http://$(terraform -chdir=infra output -raw site_url | sed 's#^https://##')" | grep -qx 301
+      - curl -sS -o /dev/null -w '%{http_code}' "https://$(terraform -chdir=infra output -raw site_bucket).s3.amazonaws.com/index.html" | grep -qx 403
+      - uv run mkdocs build --strict --quiet
+
+  docs:
+    desc: Sert la doc en local
+    cmds:
+      - uv run mkdocs serve
+
+  down:
+    desc: Détruit le site, puis le bucket du state et le rôle
+    cmds:
+      - terraform -chdir=infra destroy
+      - terraform -chdir=bootstrap destroy

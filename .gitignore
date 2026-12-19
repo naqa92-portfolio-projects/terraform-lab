@@ -1,0 +1,10 @@
+.devbox/
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+plan.md
+site-build/
+.cache/
+.venv/

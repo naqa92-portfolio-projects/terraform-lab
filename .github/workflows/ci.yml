@@ -1,0 +1,119 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check-infra:
+    permissions:
+      contents: read
+    uses: $/.github/workflows/terraform-check.yml
+    with:
+      working-directory: infra
+
+  check-bootstrap:
+    permissions:
+      contents: read
+    uses: $/.github/workflows/terraform-check.yml
+    with:
+      working-directory: bootstrap
+
+  # Une PR venue d'un fork ne reçoit ni secret ni jeton OIDC : plan et coût ne tournent que sur les PR du dépôt.
+  plan:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    needs: check-infra
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    env:
+      CHECKPOINT_DISABLE: "1"
+      TERRAFORM_VERSION: 1.17.3
+      TERRAFORM_SHA256: c020da3e2b9e6ab1484119034bfe4233aa2b1669fc10e2455edded020ccd0510
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_PLAN_ROLE_ARN }}
+          role-session-name: terraform-lab-plan
+          aws-region: us-east-1
+
+      - name: Install Terraform
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/terraform.zip" \
+            "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_amd64.zip"
+          echo "$TERRAFORM_SHA256  $RUNNER_TEMP/terraform.zip" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/terraform-bin"
+          unzip -q "$RUNNER_TEMP/terraform.zip" terraform -d "$RUNNER_TEMP/terraform-bin"
+          echo "$RUNNER_TEMP/terraform-bin" >> "$GITHUB_PATH"
+
+      - name: Terraform init
+        working-directory: infra
+        env:
+          TF_STATE_BUCKET: ${{ secrets.TF_STATE_BUCKET }}
+        run: terraform init -input=false -lockfile=readonly -backend-config="bucket=$TF_STATE_BUCKET"
+
+      # Le rôle ne peut pas écrire le verrou du state : un plan ne modifie rien.
+      - name: Terraform plan
+        working-directory: infra
+        run: |
+          terraform plan -input=false -lock=false -no-color -out=tfplan
+          terraform show -no-color tfplan > "$RUNNER_TEMP/plan.txt"
+          {
+            echo "### Plan Terraform (infra/)"
+            echo
+            grep -E '^Plan:|^No changes' "$RUNNER_TEMP/plan.txt" || true
+            echo
+            echo '<details><summary>Plan complet</summary>'
+            echo
+            echo '```'
+            head -c 60000 "$RUNNER_TEMP/plan.txt"
+            echo '```'
+            echo '</details>'
+          } > "$RUNNER_TEMP/plan.md"
+
+      - uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe # v4.0.2
+        with:
+          header: terraform-plan
+          path: ${{ runner.temp }}/plan.md
+
+  infracost:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: head
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+          path: base
+          persist-credentials: false
+
+      - uses: infracost/actions/diff@57439dfedd082925ec2ea437469312b772518f17 # v5.0.2
+        with:
+          api-key: ${{ secrets.INFRACOST_API_KEY }}
+          base-path: base
+          head-path: head
+          github-token: ${{ github.token }}
+          version: sha256:ee7fa104b8e611ee7950bff2b933b41f9a142f75e1cb72d5f521cc96be3de967
