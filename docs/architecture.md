@@ -5,6 +5,8 @@ Deux racines Terraform, chacune avec son lockfile de providers commité :
 - `bootstrap/` s'applique une fois depuis le poste, avec un state local. Il crée le bucket qui porte le state de `infra/` et le rôle IAM que la CI assume pour planifier.
 - `infra/` décrit le site : un bucket S3 privé, servi par une distribution CloudFront à travers un Origin Access Control. Son state vit dans le bucket du bootstrap, verrouillé par un fichier de verrou S3 (`use_lockfile`), sans table DynamoDB.
 
+Les deux racines déclarent leurs ressources par les modules officiels `terraform-aws-modules` : `s3-bucket` pour les buckets et la page, `cloudfront` pour la distribution et son Origin Access Control, `iam` pour le rôle de plan.
+
 ```mermaid
 flowchart LR
   subgraph Poste["Poste (devbox + Task)"]

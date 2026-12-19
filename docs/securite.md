@@ -4,10 +4,11 @@ Le job `plan` lit le compte AWS sans aucune clé stockée dans GitHub. Il échan
 
 ## Qui peut assumer le rôle
 
-La politique de confiance du rôle (`bootstrap/main.tf`) exige deux claims du jeton :
+La politique de confiance du rôle, écrite par le module `iam-role` à partir de `bootstrap/main.tf`, exige trois claims du jeton :
 
 | Claim | Valeur | Ce qu'il bloque |
 |---|---|---|
+| `iss` | `https://token.actions.githubusercontent.com` | un jeton émis par un autre fournisseur |
 | `aud` | `sts.amazonaws.com` | un jeton émis pour un autre destinataire |
 | `sub` | `repo:naqa92-portfolio-projects@258627946/terraform-lab@1502687618:pull_request` | tout autre dépôt, un dépôt recréé sous le même nom (les identifiants numériques changent), et tout événement qui n'est pas une pull request |
 

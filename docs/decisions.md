@@ -16,11 +16,11 @@ Aucune clé longue durée à faire tourner ni à fuir : le jeton OIDC vit le tem
 
 Depuis Terraform 1.11, le verrou du state est un fichier dans le bucket (`use_lockfile`), et les arguments DynamoDB du backend S3 sont dépréciés. Une table DynamoDB en moins à créer, à payer et à détruire.
 
-## Ressources AWS écrites à la main plutôt qu'un module
+## Modules terraform-aws-modules plutôt que ressources écrites à la main
 
-Le site tient en sept ressources. Écrites directement, elles se lisent d'un coup d'œil dans le plan, et le rôle de plan n'a besoin de lire que ce qu'elles touchent.
+Chaque ressource AWS passe par un module officiel `terraform-aws-modules` (`s3-bucket`, `cloudfront`, `iam`, et `wafv2` dans la pull request de démo), comme sur mes autres projets Terraform. Les modules portent des valeurs par défaut éprouvées (accès public du bucket bloqué, confiance OIDC GitHub qui vérifie `iss`, `aud` et `sub`), et Renovate les monte comme un provider.
 
-**Ce que ça coûte** : sur un projet plus large, les modules `terraform-aws-modules` apportent des valeurs par défaut éprouvées (journalisation, chiffrement, cycle de vie) qu'il faudrait ici réécrire.
+**Ce que ça coûte** : des adresses plus longues dans le plan (`module.cdn.aws_cloudfront_distribution.this[0]`), et un rôle de plan qui doit pouvoir lire tout ce que les modules créent.
 
 ## Checkov informatif
 
