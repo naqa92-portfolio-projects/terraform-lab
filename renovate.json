@@ -16,7 +16,9 @@
     ".github/workflows/terraform-check.yml",
     ".github/actions/terraform-check/action.yml",
     ".github/actions/terraform-check/pyproject.toml",
-    ".github/actions/terraform-check/uv.lock"
+    ".github/actions/terraform-check/uv.lock",
+    ".github/workflows/secrets-scan.yml",
+    ".github/actions/secrets-scan/action.yml"
   ],
   "customManagers": [
     {

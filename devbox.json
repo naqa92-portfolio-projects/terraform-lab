@@ -2,14 +2,16 @@
   "$schema": "https://raw.githubusercontent.com/jetify-com/devbox/0.23.0/.schema/devbox.schema.json",
   "packages": [
     "terraform@1.17.3",
-    "go-task@latest",
-    "uv@latest",
-    "awscli2@latest",
+    "go-task@3.53.1",
+    "uv@0.13.13",
+    "awscli2@2.36.31",
+    "gitleaks@8.30.1",
+    "zizmor@1.30.1",
     "runx:infracost/cli@v2.24.0"
   ],
   "shell": {
     "init_hook": [
-      "echo 'Welcome to devbox!' > /dev/null"
+      "[ \"$(git -C \"$DEVBOX_PROJECT_ROOT\" config core.hooksPath)\" = .githooks ] || git -C \"$DEVBOX_PROJECT_ROOT\" config core.hooksPath .githooks || true"
     ],
     "scripts": {
       "test": [
