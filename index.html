@@ -350,10 +350,43 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#ce-que-le-lab-montre" class="md-nav__link">
+  <a href="#ce-que-jai-construit" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Ce que le lab montre
+        Ce que j’ai construit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pourquoi-ce-choix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pourquoi ce choix
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ce-qui-a-casse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ce qui a cassé
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#explorer-le-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Explorer le lab
       
     </span>
   </a>
@@ -514,10 +547,43 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#ce-que-le-lab-montre" class="md-nav__link">
+  <a href="#ce-que-jai-construit" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Ce que le lab montre
+        Ce que j’ai construit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pourquoi-ce-choix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pourquoi ce choix
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ce-qui-a-casse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ce qui a cassé
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#explorer-le-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Explorer le lab
       
     </span>
   </a>
@@ -556,9 +622,14 @@
 
 
 <h1 id="terraform-lab">terraform-lab<a class="headerlink" href="#terraform-lab" title="Permanent link">#</a></h1>
-<p>Un site statique sur AWS, S3 privé derrière CloudFront, décrit en Terraform et piloté depuis le poste. Chaque pull request reçoit son <code>terraform plan</code> sur le state réel et son estimation de coût Infracost, sans aucune clé AWS stockée dans GitHub.</p>
+<h2 id="ce-que-jai-construit">Ce que j’ai construit<a class="headerlink" href="#ce-que-jai-construit" title="Permanent link">#</a></h2>
+<p>Pour mon site personnel de démonstration, j’ai placé un bucket S3 privé derrière CloudFront. J’ai automatisé la revue des changements Terraform. Sur la PR d’ajout d’un pare-feu, je peux lire les ressources touchées et le surcoût avant d’engager la dépense. <a href="architecture/">Voir le parcours</a>.</p>
+<h2 id="pourquoi-ce-choix">Pourquoi ce choix<a class="headerlink" href="#pourquoi-ce-choix" title="Permanent link">#</a></h2>
+<p>La CI doit lire le state réel pour produire le plan. Je lui ai donné un rôle temporaire en lecture seule via OIDC. Je garde l’application des changements sur mon poste, à charge pour moi de vérifier ensuite la dérive. <a href="decisions/">Décisions</a>.</p>
+<h2 id="ce-qui-a-casse">Ce qui a cassé<a class="headerlink" href="#ce-qui-a-casse" title="Permanent link">#</a></h2>
+<p>Lors de la mise en place, les contrôles Terraform passaient mais AWS refusait le rôle. J’ai corrigé la condition de confiance qui identifie les PR du dépôt. Le job a alors pu publier son plan. <a href="demo/#oidc">Diagnostic et retour à la normale</a>.</p>
 <p><img alt="Workflow de la pull request : contrôles, plan et coût, tous verts" src="img/ci-graph.png" /></p>
-<h2 id="ce-que-le-lab-montre">Ce que le lab montre<a class="headerlink" href="#ce-que-le-lab-montre" title="Permanent link">#</a></h2>
+<h2 id="explorer-le-lab">Explorer le lab<a class="headerlink" href="#explorer-le-lab" title="Permanent link">#</a></h2>
 <ul>
 <li><strong>Plan sur chaque pull request</strong> : le job <code>plan</code> assume un rôle AWS en lecture seule par OIDC et poste le plan exact en commentaire, mis à jour à chaque push.</li>
 <li><strong>Coût avant l'apply</strong> : Infracost compare la branche de base et la PR, et poste la différence de coût mensuel.</li>
@@ -566,7 +637,6 @@
 <li><strong>Accès AWS sans clé</strong> : un rôle IAM limité aux PR de ce dépôt, en lecture seule sur les seules ressources du lab. Voir <a href="securite/">Accès AWS sans clé</a>.</li>
 <li><strong>Un changement de bout en bout</strong> : ajouter un WAF devant le site, lire son plan et son prix, décider. Voir <a href="demo/">Démo d'une pull request</a>.</li>
 </ul>
-<p>Pourquoi l'apply reste sur le poste et ce que ça coûte : <a href="decisions/">Décisions</a>.</p>
 <h2 id="lancer-le-lab">Lancer le lab<a class="headerlink" href="#lancer-le-lab" title="Permanent link">#</a></h2>
 <p>Prérequis : <a href="https://www.jetify.com/devbox">devbox</a>, qui fournit Terraform, l'AWS CLI, Infracost, Task et uv aux versions du dépôt, et un profil AWS avec les droits d'administration du compte.</p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/naqa92-portfolio-projects/terraform-lab.git

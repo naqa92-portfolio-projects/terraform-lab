@@ -406,6 +406,28 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#oidc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When AWS refused the plan job
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reviewing-the-firewall-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reviewing the firewall change
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-change" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -549,6 +571,28 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#oidc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When AWS refused the plan job
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reviewing-the-firewall-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reviewing the firewall change
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-change" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -624,6 +668,12 @@
 
 
 <h1 id="pull-request-demo">Pull request demo<a class="headerlink" href="#pull-request-demo" title="Permanent link">#</a></h1>
+<h2 id="oidc">When AWS refused the plan job<a class="headerlink" href="#oidc" title="Permanent link">#</a></h2>
+<p><strong>What broke.</strong> During setup, both Terraform checks passed but the <a href="https://github.com/naqa92-portfolio-projects/terraform-lab/actions/runs/50415629806/job/155553054454">plan job</a> stopped before reading the state. AWS returned <code>Not authorized to perform sts:AssumeRoleWithWebIdentity</code>. The pull request had no plan to review.</p>
+<p><strong>What I changed.</strong> I compared the role’s trust policy with the repository’s OIDC subject prefix. The policy used the owner and repository names alone. GitHub included their numeric IDs. I <a href="https://github.com/naqa92-portfolio-projects/terraform-lab/commit/9bf1683950639c082adb32f3edab18300e9aa49e">updated the exact match</a> to use that prefix and kept the <code>:pull_request</code> suffix.</p>
+<p><strong>Why.</strong> AWS was rejecting the identity before S3 permissions came into play. Granting more access to the bucket would not fix the mismatch. The <a href="../securite/">trust policy</a> stays specific to this repository.</p>
+<p><strong>Recovery.</strong> In the <a href="https://github.com/naqa92-portfolio-projects/terraform-lab/actions/runs/50416030575/job/155554409954">next plan job</a>, authentication, planning and posting the comment all passed. Infracost still failed separately. The <a href="https://github.com/naqa92-portfolio-projects/terraform-lab/actions/runs/50417382539">full run</a> passed after the cost tooling was fixed.</p>
+<h2 id="reviewing-the-firewall-change">Reviewing the firewall change<a class="headerlink" href="#reviewing-the-firewall-change" title="Permanent link">#</a></h2>
 <p>The site has no web application firewall: Checkov reports it among its 14 findings (<code>CKV2_AWS_47</code>, no Web ACL with the managed Log4j rules in front of CloudFront). The demo pull request adds an AWS WAF with two AWS-managed rule groups, and shows what this change would do and cost before applying it.</p>
 <h2 id="the-change">The change<a class="headerlink" href="#the-change" title="Permanent link">#</a></h2>
 <p>The <code>terraform-aws-modules/wafv2</code> module creates a Web ACL with <code>CLOUDFRONT</code> scope and the <code>AWSManagedRulesCommonRuleSet</code> and <code>AWSManagedRulesKnownBadInputsRuleSet</code> groups. The distribution receives it through <code>web_acl_id = module.waf.web_acl_arn</code>.</p>

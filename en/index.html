@@ -350,10 +350,43 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-the-lab-shows" class="md-nav__link">
+  <a href="#what-i-built" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What the lab shows
+        What I built
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-i-chose-this-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why I chose this design
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-broke" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What broke
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#explore-the-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Explore the lab
       
     </span>
   </a>
@@ -514,10 +547,43 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-the-lab-shows" class="md-nav__link">
+  <a href="#what-i-built" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What the lab shows
+        What I built
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-i-chose-this-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why I chose this design
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-broke" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What broke
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#explore-the-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Explore the lab
       
     </span>
   </a>
@@ -556,9 +622,14 @@
 
 
 <h1 id="terraform-lab">terraform-lab<a class="headerlink" href="#terraform-lab" title="Permanent link">#</a></h1>
-<p>A static website on AWS, a private S3 bucket behind CloudFront, described in Terraform and driven from the workstation. Every pull request gets its <code>terraform plan</code> against the real state and its Infracost estimate, with no AWS key stored in GitHub.</p>
+<h2 id="what-i-built">What I built<a class="headerlink" href="#what-i-built" title="Permanent link">#</a></h2>
+<p>For this personal lab I put a private S3 bucket behind CloudFront and automated Terraform reviews. A pull request adding a firewall shows me which resources would change and how much extra I would pay before I commit to the expense. <a href="architecture/">Follow the request</a>.</p>
+<h2 id="why-i-chose-this-design">Why I chose this design<a class="headerlink" href="#why-i-chose-this-design" title="Permanent link">#</a></h2>
+<p>CI needs the actual state to produce a useful plan. I gave it temporary read-only access through OIDC. I apply changes from my workstation, which leaves me responsible for checking drift afterwards. <a href="decisions/">Design decisions</a>.</p>
+<h2 id="what-broke">What broke<a class="headerlink" href="#what-broke" title="Permanent link">#</a></h2>
+<p>During setup, Terraform checks passed but AWS refused the role. I corrected the trust condition identifying pull requests from this repository. The job could then publish its plan. <a href="demo/#oidc">Diagnosis and recovery</a>.</p>
 <p><img alt="Pull request workflow: checks, plan and cost, all green" src="../img/ci-graph.png" /></p>
-<h2 id="what-the-lab-shows">What the lab shows<a class="headerlink" href="#what-the-lab-shows" title="Permanent link">#</a></h2>
+<h2 id="explore-the-lab">Explore the lab<a class="headerlink" href="#explore-the-lab" title="Permanent link">#</a></h2>
 <ul>
 <li><strong>A plan on every pull request</strong>: the <code>plan</code> job assumes a read-only AWS role through OIDC and posts the exact plan as a comment, updated on every push.</li>
 <li><strong>Cost before apply</strong>: Infracost compares the base branch and the PR, and posts the monthly cost difference.</li>
@@ -566,7 +637,6 @@
 <li><strong>Keyless AWS access</strong>: an IAM role restricted to this repository's PRs, read-only on the lab's resources only. See <a href="securite/">Keyless AWS access</a>.</li>
 <li><strong>One change from end to end</strong>: add a WAF in front of the site, read its plan and its price, decide. See <a href="demo/">Pull request demo</a>.</li>
 </ul>
-<p>Why apply stays on the workstation, and what it costs: <a href="decisions/">Decisions</a>.</p>
 <h2 id="run-the-lab">Run the lab<a class="headerlink" href="#run-the-lab" title="Permanent link">#</a></h2>
 <p>Prerequisites: <a href="https://www.jetify.com/devbox">devbox</a>, which provides Terraform, the AWS CLI, Infracost, Task and uv at the versions pinned in the repository, and an AWS profile with administrator rights on the account.</p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/naqa92-portfolio-projects/terraform-lab.git

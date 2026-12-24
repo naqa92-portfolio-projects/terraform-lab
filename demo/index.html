@@ -406,6 +406,28 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#oidc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quand AWS a refusé le rôle de planification
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#revue-du-changement-de-pare-feu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Revue du changement de pare-feu
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#le-changement" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -549,6 +571,28 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#oidc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quand AWS a refusé le rôle de planification
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#revue-du-changement-de-pare-feu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Revue du changement de pare-feu
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#le-changement" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -624,6 +668,12 @@
 
 
 <h1 id="demo-dune-pull-request">Démo d'une pull request<a class="headerlink" href="#demo-dune-pull-request" title="Permanent link">#</a></h1>
+<h2 id="oidc">Quand AWS a refusé le rôle de planification<a class="headerlink" href="#oidc" title="Permanent link">#</a></h2>
+<p><strong>Le problème.</strong> À la mise en place, les deux contrôles Terraform passaient, mais le <a href="https://github.com/naqa92-portfolio-projects/terraform-lab/actions/runs/50415629806/job/155553054454">job de planification</a> s’arrêtait avant la lecture du state. AWS renvoyait <code>Not authorized to perform sts:AssumeRoleWithWebIdentity</code>. Impossible de relire le plan sur la PR.</p>
+<p><strong>Ce que j’ai fait.</strong> J’ai comparé la politique de confiance du rôle au préfixe du sujet OIDC du dépôt. La règle utilisait les seuls noms du propriétaire et du dépôt. GitHub y ajoutait leurs identifiants numériques. J’ai <a href="https://github.com/naqa92-portfolio-projects/terraform-lab/commit/9bf1683950639c082adb32f3edab18300e9aa49e">corrigé la comparaison exacte</a> en reprenant ce préfixe et en conservant le suffixe <code>:pull_request</code>.</p>
+<p><strong>Pourquoi.</strong> AWS refusait l’identité avant même d’évaluer les droits sur S3. Accorder davantage de droits sur le bucket aurait laissé le problème intact. La <a href="../securite/">politique de confiance</a> reste limitée aux PR de ce dépôt.</p>
+<p><strong>Retour à la normale.</strong> Sur le <a href="https://github.com/naqa92-portfolio-projects/terraform-lab/actions/runs/50416030575/job/155554409954">job suivant</a>, l’authentification, le plan et son commentaire passent. Infracost échouait encore séparément. La <a href="https://github.com/naqa92-portfolio-projects/terraform-lab/actions/runs/50417382539">chaîne complète</a> passe après correction de l’outil de chiffrage.</p>
+<h2 id="revue-du-changement-de-pare-feu">Revue du changement de pare-feu<a class="headerlink" href="#revue-du-changement-de-pare-feu" title="Permanent link">#</a></h2>
 <p>Le site n'a pas de pare-feu applicatif : Checkov le signale parmi ses 14 constats (<code>CKV2_AWS_47</code>, pas de Web ACL avec les règles gérées contre Log4j devant CloudFront). La pull request de démonstration ajoute un AWS WAF avec deux groupes de règles gérés par AWS, et montre ce que ce changement ferait et coûterait avant de l'appliquer.</p>
 <h2 id="le-changement">Le changement<a class="headerlink" href="#le-changement" title="Permanent link">#</a></h2>
 <p>Le module <code>terraform-aws-modules/wafv2</code> crée un Web ACL de portée <code>CLOUDFRONT</code>, avec les groupes <code>AWSManagedRulesCommonRuleSet</code> et <code>AWSManagedRulesKnownBadInputsRuleSet</code>. La distribution le reçoit par <code>web_acl_id = module.waf.web_acl_arn</code>.</p>
