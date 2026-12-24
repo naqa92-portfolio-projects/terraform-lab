@@ -406,10 +406,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#oidc" class="md-nav__link">
+  <a href="#state" class="md-nav__link">
     <span class="md-ellipsis">
       
-        When AWS refused the plan job
+        Deliberate failure injection in the lab — lost state
       
     </span>
   </a>
@@ -571,10 +571,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#oidc" class="md-nav__link">
+  <a href="#state" class="md-nav__link">
     <span class="md-ellipsis">
       
-        When AWS refused the plan job
+        Deliberate failure injection in the lab — lost state
       
     </span>
   </a>
@@ -668,11 +668,21 @@
 
 
 <h1 id="pull-request-demo">Pull request demo<a class="headerlink" href="#pull-request-demo" title="Permanent link">#</a></h1>
-<h2 id="oidc">When AWS refused the plan job<a class="headerlink" href="#oidc" title="Permanent link">#</a></h2>
-<p><strong>What broke.</strong> During setup, both Terraform checks passed but the <a href="https://github.com/naqa92-portfolio-projects/terraform-lab/actions/runs/50415629806/job/155553054454">plan job</a> stopped before reading the state. AWS returned <code>Not authorized to perform sts:AssumeRoleWithWebIdentity</code>. The pull request had no plan to review.</p>
-<p><strong>What I changed.</strong> I compared the role’s trust policy with the repository’s OIDC subject prefix. The policy used the owner and repository names alone. GitHub included their numeric IDs. I <a href="https://github.com/naqa92-portfolio-projects/terraform-lab/commit/9bf1683950639c082adb32f3edab18300e9aa49e">updated the exact match</a> to use that prefix and kept the <code>:pull_request</code> suffix.</p>
-<p><strong>Why.</strong> AWS was rejecting the identity before S3 permissions came into play. Granting more access to the bucket would not fix the mismatch. The <a href="../securite/">trust policy</a> stays specific to this repository.</p>
-<p><strong>Recovery.</strong> In the <a href="https://github.com/naqa92-portfolio-projects/terraform-lab/actions/runs/50416030575/job/155554409954">next plan job</a>, authentication, planning and posting the comment all passed. Infracost still failed separately. The <a href="https://github.com/naqa92-portfolio-projects/terraform-lab/actions/runs/50417382539">full run</a> passed after the cost tooling was fixed.</p>
+<h2 id="state">Deliberate failure injection in the lab — lost state<a class="headerlink" href="#state" title="Permanent link">#</a></h2>
+<p>This exercise deliberately hides Terraform’s local state after deploying a copy of the website. It reproduces a symptom from <a href="https://tryingthings.wordpress.com/2021/03/31/lessons-learned-after-losing-the-terraform-state-file/">an AWS operator’s account</a> of losing a state file. It uses the local provider in a temporary directory, with no AWS resources or credentials.</p>
+<p><strong>The problem.</strong> A clean plan becomes a request to create the very same page. Has the file disappeared, or has Terraform lost track of it?</p>
+<p><strong>Diagnosis.</strong> The exercise compares the deployed page with its source byte for byte. They still match. Only the state file was moved. Terraform lost the binding between <code>local_file.index</code> and the file. On a shared backend I would first check the bucket, key and workspace. Reading an empty state from the wrong location could give the same symptom.</p>
+<p><strong>Why restore instead of applying?</strong> Creating the page again could overwrite an existing file. The exercise keeps the plan unapplied and restores the snapshot captured immediately before the failure. It checks that the address is back, the plan exits with no changes and the page still matches. On a shared backend, first rule out concurrent writes and check the snapshot’s identity and freshness. See <a href="https://developer.hashicorp.com/terraform/cli/state/recover">HashiCorp’s recovery guide</a>.</p>
+<p><strong>Replay from the repository root</strong></p>
+<div class="highlight"><pre><span></span><code>devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>demo:state
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>Panne volontaire : page intacte, state absent.
+  # local_file.index will be created
+Plan: 1 to add, 0 to change, 0 to destroy.
+local_file.index
+No changes. Your infrastructure matches the configuration.
+State restauré, page inchangée.
+</code></pre></div>
 <h2 id="reviewing-the-firewall-change">Reviewing the firewall change<a class="headerlink" href="#reviewing-the-firewall-change" title="Permanent link">#</a></h2>
 <p>The site has no web application firewall: Checkov reports it among its 14 findings (<code>CKV2_AWS_47</code>, no Web ACL with the managed Log4j rules in front of CloudFront). The demo pull request adds an AWS WAF with two AWS-managed rule groups, and shows what this change would do and cost before applying it.</p>
 <h2 id="the-change">The change<a class="headerlink" href="#the-change" title="Permanent link">#</a></h2>

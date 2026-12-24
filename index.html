@@ -372,10 +372,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ce-qui-a-casse" class="md-nav__link">
+  <a href="#panne-volontairement-provoquee-en-lab" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Ce qui a cassé
+        Panne volontairement provoquée en lab
       
     </span>
   </a>
@@ -569,10 +569,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ce-qui-a-casse" class="md-nav__link">
+  <a href="#panne-volontairement-provoquee-en-lab" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Ce qui a cassé
+        Panne volontairement provoquée en lab
       
     </span>
   </a>
@@ -626,8 +626,8 @@
 <p>Pour mon site personnel de démonstration, j’ai placé un bucket S3 privé derrière CloudFront. J’ai automatisé la revue des changements Terraform. Sur la PR d’ajout d’un pare-feu, je peux lire les ressources touchées et le surcoût avant d’engager la dépense. <a href="architecture/">Voir le parcours</a>.</p>
 <h2 id="pourquoi-ce-choix">Pourquoi ce choix<a class="headerlink" href="#pourquoi-ce-choix" title="Permanent link">#</a></h2>
 <p>La CI doit lire le state réel pour produire le plan. Je lui ai donné un rôle temporaire en lecture seule via OIDC. Je garde l’application des changements sur mon poste, à charge pour moi de vérifier ensuite la dérive. <a href="decisions/">Décisions</a>.</p>
-<h2 id="ce-qui-a-casse">Ce qui a cassé<a class="headerlink" href="#ce-qui-a-casse" title="Permanent link">#</a></h2>
-<p>Lors de la mise en place, les contrôles Terraform passaient mais AWS refusait le rôle. J’ai corrigé la condition de confiance qui identifie les PR du dépôt. Le job a alors pu publier son plan. <a href="demo/#oidc">Diagnostic et retour à la normale</a>.</p>
+<h2 id="panne-volontairement-provoquee-en-lab">Panne volontairement provoquée en lab<a class="headerlink" href="#panne-volontairement-provoquee-en-lab" title="Permanent link">#</a></h2>
+<p>L’exercice simule volontairement la perte du state local alors que la page déployée est intacte. Terraform propose de créer un fichier déjà présent. Restaurer le state suffit à retrouver un plan sans changement, sans redéployer. <a href="demo/#state">Rejouer la récupération</a>.</p>
 <p><img alt="Workflow de la pull request : contrôles, plan et coût, tous verts" src="img/ci-graph.png" /></p>
 <h2 id="explorer-le-lab">Explorer le lab<a class="headerlink" href="#explorer-le-lab" title="Permanent link">#</a></h2>
 <ul>

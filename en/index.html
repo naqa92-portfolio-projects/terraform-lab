@@ -372,10 +372,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-broke" class="md-nav__link">
+  <a href="#deliberate-failure-injection-in-the-lab" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What broke
+        Deliberate failure injection in the lab
       
     </span>
   </a>
@@ -569,10 +569,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-broke" class="md-nav__link">
+  <a href="#deliberate-failure-injection-in-the-lab" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What broke
+        Deliberate failure injection in the lab
       
     </span>
   </a>
@@ -626,8 +626,8 @@
 <p>For this personal lab I put a private S3 bucket behind CloudFront and automated Terraform reviews. A pull request adding a firewall shows me which resources would change and how much extra I would pay before I commit to the expense. <a href="architecture/">Follow the request</a>.</p>
 <h2 id="why-i-chose-this-design">Why I chose this design<a class="headerlink" href="#why-i-chose-this-design" title="Permanent link">#</a></h2>
 <p>CI needs the actual state to produce a useful plan. I gave it temporary read-only access through OIDC. I apply changes from my workstation, which leaves me responsible for checking drift afterwards. <a href="decisions/">Design decisions</a>.</p>
-<h2 id="what-broke">What broke<a class="headerlink" href="#what-broke" title="Permanent link">#</a></h2>
-<p>During setup, Terraform checks passed but AWS refused the role. I corrected the trust condition identifying pull requests from this repository. The job could then publish its plan. <a href="demo/#oidc">Diagnosis and recovery</a>.</p>
+<h2 id="deliberate-failure-injection-in-the-lab">Deliberate failure injection in the lab<a class="headerlink" href="#deliberate-failure-injection-in-the-lab" title="Permanent link">#</a></h2>
+<p>This exercise deliberately removes the local state while the deployed page stays intact. Terraform proposes creating a file that already exists. Restoring the state brings the plan back to zero changes without redeploying. <a href="demo/#state">Replay the recovery</a>.</p>
 <p><img alt="Pull request workflow: checks, plan and cost, all green" src="../img/ci-graph.png" /></p>
 <h2 id="explore-the-lab">Explore the lab<a class="headerlink" href="#explore-the-lab" title="Permanent link">#</a></h2>
 <ul>
