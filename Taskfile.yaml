@@ -10,6 +10,10 @@ vars:
     sh: terraform -chdir=bootstrap output -raw state_bucket 2>/dev/null || true
 
 tasks:
+  demo:state:
+    desc: Simule la perte du state et vérifie la restauration en local, sans AWS
+    cmds: [bash scripts/demo-state.sh]
+
   bootstrap:
     desc: Crée le bucket du state et le rôle OIDC de plan (state local, une fois)
     cmds:

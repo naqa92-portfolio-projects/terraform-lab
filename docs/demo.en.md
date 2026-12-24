@@ -1,5 +1,32 @@
 # Pull request demo
 
+## Deliberate failure injection in the lab — lost state {#state}
+
+This exercise deliberately hides Terraform’s local state after deploying a copy of the website. It reproduces a symptom from [an AWS operator’s account](https://tryingthings.wordpress.com/2021/03/31/lessons-learned-after-losing-the-terraform-state-file/) of losing a state file. It uses the local provider in a temporary directory, with no AWS resources or credentials.
+
+**The problem.** A clean plan becomes a request to create the very same page. Has the file disappeared, or has Terraform lost track of it?
+
+**Diagnosis.** The exercise compares the deployed page with its source byte for byte. They still match. Only the state file was moved. Terraform lost the binding between `local_file.index` and the file. On a shared backend I would first check the bucket, key and workspace. Reading an empty state from the wrong location could give the same symptom.
+
+**Why restore instead of applying?** Creating the page again could overwrite an existing file. The exercise keeps the plan unapplied and restores the snapshot captured immediately before the failure. It checks that the address is back, the plan exits with no changes and the page still matches. On a shared backend, first rule out concurrent writes and check the snapshot’s identity and freshness. See [HashiCorp’s recovery guide](https://developer.hashicorp.com/terraform/cli/state/recover).
+
+**Replay from the repository root**
+
+```bash
+devbox run -- task demo:state
+```
+
+```text
+Panne volontaire : page intacte, state absent.
+  # local_file.index will be created
+Plan: 1 to add, 0 to change, 0 to destroy.
+local_file.index
+No changes. Your infrastructure matches the configuration.
+State restauré, page inchangée.
+```
+
+## Reviewing the firewall change
+
 The site has no web application firewall: Checkov reports it among its 14 findings (`CKV2_AWS_47`, no Web ACL with the managed Log4j rules in front of CloudFront). The demo pull request adds an AWS WAF with two AWS-managed rule groups, and shows what this change would do and cost before applying it.
 
 ## The change
