@@ -16,19 +16,19 @@ jobs:
   secrets-scan:
     permissions:
       contents: read
-    uses: naqa92/ci-standards/.github/workflows/secrets-scan.yml@ea69205aac25247972a018308717d8ab0133ef6f # v1.0.2
+    uses: naqa92/ci-standards/.github/workflows/secrets-scan.yml@ce2cfb7109b1d9b3def4c53cc6ef3f2c9955b254 # v2.1.0
 
   check-infra:
     permissions:
       contents: read
-    uses: naqa92/ci-standards/.github/workflows/terraform-check.yml@ea69205aac25247972a018308717d8ab0133ef6f # v1.0.2
+    uses: naqa92/ci-standards/.github/workflows/terraform-check.yml@ce2cfb7109b1d9b3def4c53cc6ef3f2c9955b254 # v2.1.0
     with:
       working-directory: infra
 
   check-bootstrap:
     permissions:
       contents: read
-    uses: naqa92/ci-standards/.github/workflows/terraform-check.yml@ea69205aac25247972a018308717d8ab0133ef6f # v1.0.2
+    uses: naqa92/ci-standards/.github/workflows/terraform-check.yml@ce2cfb7109b1d9b3def4c53cc6ef3f2c9955b254 # v2.1.0
     with:
       working-directory: bootstrap
 
